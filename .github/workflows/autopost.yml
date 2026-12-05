@@ -1,0 +1,43 @@
+name: Tarsi auto-post
+on:
+  schedule:
+    - cron: "3 11 * * *"            # every day 7:03 PM Manila
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = only test the token, post = post today's video now"
+        default: "check"
+permissions:
+  contents: write
+concurrency:
+  group: tarsi-autopost
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # scheduled runs only post once you set the repo variable AUTOPOST to "on"
+    if: github.event_name == 'workflow_dispatch' || vars.AUTOPOST == 'on'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Post
+        env:
+          MODE: ${{ github.event.inputs.mode || 'post' }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+        run: python poster/post.py
+      - name: Save the queue
+        if: always()
+        run: |
+          git config user.name "tarsi-poster"
+          git config user.email "tarsi-poster@users.noreply.github.com"
+          git add poster/queue.json
+          git diff --cached --quiet || (git commit -m "posted" && (git push || (git pull --rebase -X theirs && git push)))
