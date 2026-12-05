@@ -7,7 +7,7 @@ Secrets (GitHub repo -> Settings -> Secrets and variables -> Actions):
   FB_PAGE_ID       1530449996809896
   IG_USER_ID       17841467324170632
   TG_TOKEN, TG_CHAT_ID   optional: Telegram bot to send the TikTok hand-off
-Optional variable: GRAPH_VERSION (default v24.0)
+Optional variable: GRAPH_VERSION (default v27.0)
 Env MODE=check -> only test that the token works, post nothing.
 """
 import datetime as dt, json, os, sys, time
@@ -16,7 +16,7 @@ import requests
 ROOT = os.path.dirname(os.path.abspath(__file__))
 QUEUE = os.path.join(ROOT, "queue.json")
 RAW = "https://raw.githubusercontent.com/TarsiReview/Tarsi-media/main/"
-G = "https://graph.facebook.com/" + (os.environ.get("GRAPH_VERSION") or "v24.0")
+G = "https://graph.facebook.com/" + (os.environ.get("GRAPH_VERSION") or "v27.0")
 TOKEN = os.environ.get("META_PAGE_TOKEN", "")
 PAGE = os.environ.get("FB_PAGE_ID", "")
 IG = os.environ.get("IG_USER_ID", "")
